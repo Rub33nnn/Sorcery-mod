@@ -1,9 +1,10 @@
 # Sorcery
 
-## Setup
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
 
-## License
+### Work in progress
 
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+Este mod está en una etapa muy temprana de desarrollo y no es jugable, estoy creando esto a medida que aprendo como funciona la creación de mods en fabric por lo que pasará un largo rato hasta que haya algo que se pueda jugar
+
+Igual cree el repositorio para ir teniendo un registro de los avances que se hacen
+

@@ -1,0 +1,42 @@
+{
+	"schemaVersion": 1,
+	"id": "sorcery",
+	"version": "${version}",
+	"name": "Sorcery",
+	"description": "This is a little mod where i'd try to learn how minecraft mods works, this mod its about sorcery. I´ll develop a magic system in minecraft apart of enchantments",
+	"authors": [
+		"Rub33nnn"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"twitter": "https://x.com/RuboGx",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/sorcery/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.sorcery.Sorcery"
+		],
+		"client": [
+			"dev.sorcery.client.SorceryClient"
+		],
+		"fabric-datagen": [
+			"dev.sorcery.client.SorceryDataGenerator"
+		]
+	},
+	"mixins": [
+		"sorcery.mixins.json",
+		{
+			"config": "sorcery.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

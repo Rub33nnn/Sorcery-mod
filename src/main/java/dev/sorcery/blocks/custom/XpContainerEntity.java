@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class XpContainerEntity extends BlockEntity {
     private int clicks = 0;
     private int xpstored = 0;
+    private final int maxXp = 30970; //Exactly 100 levels starting from 0
 
     public int getClicks() {
         return clicks;
@@ -19,7 +20,11 @@ public class XpContainerEntity extends BlockEntity {
     }
 
     public int storeXp(int xpcuantity) {
-        xpstored += xpcuantity;
+        if(xpstored < maxXp && xpstored + xpcuantity < maxXp) {
+            //Comprovation to avoid stored xp exceed the xp limit
+            xpstored += xpcuantity;
+        }
+
         return xpstored;
     }
 

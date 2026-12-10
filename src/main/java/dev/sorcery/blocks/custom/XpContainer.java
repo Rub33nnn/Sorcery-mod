@@ -2,7 +2,6 @@ package dev.sorcery.blocks.custom;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -26,17 +25,23 @@ public class XpContainer extends BaseEntityBlock {
 
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState onState, Entity entity) {
-        //TODO mira si la mesa de encantamiento o el yunque tienen la respuesta a esto
-        //int xp = player.getexperiencianocxd;
-        if (!entity.isSteppingCarefully()) {
-            //interact(onState, level, pos);
+        if(!(level.getBlockEntity(pos)instanceof XpContainerEntity xpContainerEntity)) {
+            super.stepOn(level, pos, onState, entity);
+            return;
         }
+
+        if(!entity.isSteppingCarefully() && entity instanceof Player player && player.experienceLevel > 0) {
+
+            if(xpContainerEntity.canStore()) {
+                int stored = xpContainerEntity.storeXp(player, xpContainerEntity, level);
+                player.sendOverlayMessage(Component.literal("Se guardaron " + stored + " puntos"));
+            }
+        }
+
         super.stepOn(level, pos, onState, entity);
     }
 
 
-
-    /* No quito esto por que lo voy a necesitar mas adelante
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if(!(level.getBlockEntity(pos) instanceof XpContainerEntity xpContainerEntity)) {
@@ -46,10 +51,29 @@ public class XpContainer extends BaseEntityBlock {
         xpContainerEntity.incrementClicks();
 
         if(level.isClientSide()){
-            player.sendOverlayMessage(Component.literal("Haz dado " + xpContainerEntity.getClicks() + " veces"));
+            player.sendOverlayMessage(Component.literal("Hay guardados " + xpContainerEntity.getClicks() + " puntos de experiencia"));
         }
 
 
         return InteractionResult.SUCCESS;
-    }*/
+    }
+
+    //Function not used, but i'll leave this code here if i needed after
+    private static int getTotalxpPoints(int xpLevel) {
+
+        int totalxpPoints;
+
+        //These are the formulas that minecraft use to calculate the level
+        // Total experience =
+        //level2 + 6 × level (at levels 0–16)
+        //2.5 × level2 – 40.5 × level + 360 (at levels 17–31)
+        //4.5 × level2 – 162.5 × level + 2220 (at levels 32+)
+        totalxpPoints = (xpLevel >= 32)
+                ? (int) (4.5 * (xpLevel * xpLevel) - 162.5 * xpLevel + 2220)
+                : ( xpLevel > 16)
+                    ? (int) (2.5 * (xpLevel * xpLevel) - 40.5 * xpLevel + 360)
+                    : (xpLevel * xpLevel) + (6*xpLevel);
+        return totalxpPoints;
+    }
+
 }

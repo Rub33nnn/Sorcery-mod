@@ -28,6 +28,14 @@ public class FirerodItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+
+        //TODO
+        //Para la experiencia
+        //Usa el parámetro de la experiencia total por nivel
+        //La experiencia faltante para el siguiente nivel y la barra de nivel
+        //Con eso puedes ir calculando para restar los costes de los hechizos
+
+
         //The fabric documentation says that I should add this and I believe them
         if(level.isClientSide()){
             return InteractionResult.SUCCESS;

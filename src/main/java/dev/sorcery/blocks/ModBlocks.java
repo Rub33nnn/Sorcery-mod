@@ -19,7 +19,10 @@ public class ModBlocks {
     public static final Block XP_CONTAINER = register(
             ModBlockItemIds.XP_CONTAINER,
             XpContainer::new,
-            BlockBehaviour.Properties.of().sound(SoundType.AMETHYST)
+            BlockBehaviour.Properties.of()
+                    .sound(SoundType.AMETHYST)
+                    .strength(3.0F)
+                    .requiresCorrectToolForDrops()
     );
 
     private static Block register(ResourceKey<Block> id, Function<BlockBehaviour.Properties, Block> blockFactory, BlockBehaviour.Properties properties) {

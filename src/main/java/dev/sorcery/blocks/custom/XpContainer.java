@@ -2,13 +2,18 @@ package dev.sorcery.blocks.custom;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.entries.ExpandableContainerBase;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
@@ -16,6 +21,8 @@ public class XpContainer extends BaseEntityBlock {
     public XpContainer(Properties settings) {
         super(settings);
     }
+
+    private int xpStoreed;
 
     @Nullable
     @Override
@@ -33,8 +40,15 @@ public class XpContainer extends BaseEntityBlock {
         if(!entity.isSteppingCarefully() && entity instanceof Player player && player.experienceLevel > 0) {
 
             if(xpContainerEntity.canStore()) {
-                int stored = xpContainerEntity.storeXp(player, xpContainerEntity, level);
-                player.sendOverlayMessage(Component.literal("Se guardaron " + stored + " puntos"));
+                //First the xp bar must be reduce to 0, then it starts consuming the whole level
+                if(player.experienceProgress > 0) {
+                    //player.sendOverlayMessage(Component.literal("Barra de experiencia " + player.experienceProgress));
+                    xpContainerEntity.storeXpPoint(player, level);
+                }else{
+                    xpContainerEntity.storeXpLevel(player, level);
+                    //player.sendOverlayMessage(Component.literal("Se guardaron " + stored + " puntos"));
+                }
+
             }
         }
 
@@ -56,6 +70,27 @@ public class XpContainer extends BaseEntityBlock {
 
 
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof XpContainerEntity xpContainerEntity)) {
+            return super.getDestroyProgress(state, player, level, pos);
+        }
+
+        xpStoreed = xpContainerEntity.getXpstored();
+        return super.getDestroyProgress(state, player, level, pos);
+    }
+
+    @Override
+    protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience) {
+        if(!(level.getBlockEntity(pos) instanceof XpContainerEntity xpContainerEntity)) {
+            super.spawnAfterBreak(state, level, pos, tool, dropExperience);
+            return;
+        }
+
+        int xpStored = xpContainerEntity.getXpstored();
+        this.popExperience(level, pos, xpStored);
     }
 
     //Function not used, but i'll leave this code here if i needed after

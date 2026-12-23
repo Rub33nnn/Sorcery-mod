@@ -23,6 +23,7 @@ public class ModBlocks {
                     .sound(SoundType.AMETHYST)
                     .strength(3.0F)
                     .requiresCorrectToolForDrops()
+
     );
 
     private static Block register(ResourceKey<Block> id, Function<BlockBehaviour.Properties, Block> blockFactory, BlockBehaviour.Properties properties) {

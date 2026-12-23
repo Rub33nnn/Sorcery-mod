@@ -70,7 +70,7 @@ public class XpContainerEntity extends BlockEntity {
 
         if(this.level instanceof ServerLevel serverLevel) {
             if(this.xpstored > 0) {
-                ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos),xpstored );
+                ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos),xpstored);
             }
         }
     }
@@ -86,6 +86,13 @@ public class XpContainerEntity extends BlockEntity {
 
     public int getXpstored() {
         return xpstored;
+    }
+
+    public int removeXpstored(int xp) {
+        xpstored -= xp;
+        setChanged();
+
+        return xp;
     }
 
     public void storeXpPoint(Player player, final Level level){

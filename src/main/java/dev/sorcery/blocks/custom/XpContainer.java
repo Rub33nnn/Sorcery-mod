@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -14,6 +15,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -112,7 +116,36 @@ public class XpContainer extends BaseEntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         //TODO botella de experiencia
+        if(!(level.getBlockEntity(pos) instanceof XpContainerEntity xpContainerEntity)) {
+            return super.useWithoutItem(state, level, pos, player, hitResult);
+        }
+
+        if(itemStack.isEmpty()){
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+
+        //If the held item is a glass bottle it turns it into an experience bottle
+        if(itemStack.is(Items.GLASS_BOTTLE)){
+
+            if(xpContainerEntity.getXpstored() > 8) { //The XPbottle give to the player a random number of xp points, so just pick a midpoint between the values
+                level.playSound((Entity)null, pos.getX(), pos.getY(), pos.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.NEUTRAL, 0.5F, 0.7F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
+                level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
+                //The xp bottle drops experience orbs worth 3–11, the same random value is removed from the container
+                //Sometimes you could obtain more or less experience than the stored, before code this I didn't know the xp bottle had a random factor
+                int xpPoints = level.getRandom().nextInt(3,12);
+                xpContainerEntity.removeXpstored(xpPoints);
+                return InteractionResult.SUCCESS.heldItemTransformedTo(turnBottleIntoItem(itemStack, player, Items.EXPERIENCE_BOTTLE.getDefaultInstance()));
+            }
+
+        }
+
         return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
+    }
+
+    //This method is copied directly from the glass bottle behavior, and it works, maybe there is a better way to transform a glass bottle into an experience bottle, but this works so...
+    protected ItemStack turnBottleIntoItem(final ItemStack itemStack, final Player player, final ItemStack itemStackToTurnInto) {
+        player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+        return ItemUtils.createFilledResult(itemStack, player, itemStackToTurnInto);
     }
 
     private static void dispenseXP(final ServerLevel level, final BlockPos pos){
